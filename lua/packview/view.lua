@@ -354,7 +354,8 @@ function M.draw()
 	end
 	line("")
 
-	for _, section in ipairs(sections()) do
+	local groups = sections()
+	for n, section in ipairs(groups) do
 		local title, indexes = section[1], section[2]
 		local heading = ("  %s  (%d)"):format(title, #indexes)
 		local grow = line(heading)
@@ -412,7 +413,9 @@ function M.draw()
 				add(crow, cat, when, "PackviewWhen")
 			end
 		end
-		line("")
+		if n < #groups then
+			line("")
+		end
 	end
 
 	vim.bo[state.buf].modifiable = true
