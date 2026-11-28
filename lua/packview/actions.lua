@@ -104,7 +104,7 @@ function M.update(all)
 			end
 			local pending = #group
 			for _, plugin in ipairs(group) do
-				vim.system({ "git", "rev-parse", "HEAD" }, { cwd = plugin.path, text = true }, function(result)
+				vim.system({ "git", "rev-parse", "HEAD^{commit}" }, { cwd = plugin.path, text = true }, function(result)
 					local head = vim.trim(result.stdout or "")
 					local moved = not plugin.tip or head == plugin.tip
 					plugin.phase = (ok and result.code == 0 and moved) and "updated" or "error"

@@ -57,7 +57,7 @@ end
 local function compare(plugin, finish)
 	local version = plugin.version
 	if version == nil then
-		git({ "rev-parse", "HEAD", "origin/HEAD" }, plugin.path, function(ok, out)
+		git({ "rev-parse", "HEAD^{commit}", "origin/HEAD^{commit}" }, plugin.path, function(ok, out)
 			local head, tip = two(ok and out or "")
 			if not head then
 				plugin.status = "unknown"
@@ -66,12 +66,12 @@ local function compare(plugin, finish)
 			log(plugin, head, tip, "branch", nil, finish)
 		end)
 	elseif type(version) == "string" then
-		git({ "rev-parse", "HEAD", "origin/" .. version }, plugin.path, function(ok, out)
+		git({ "rev-parse", "HEAD^{commit}", "origin/" .. version .. "^{commit}" }, plugin.path, function(ok, out)
 			local head, tip = two(ok and out or "")
 			if head then
 				return log(plugin, head, tip, "branch", version, finish)
 			end
-			git({ "rev-parse", "HEAD", version }, plugin.path, function(ok_commit, commit_out)
+			git({ "rev-parse", "HEAD^{commit}", version .. "^{commit}" }, plugin.path, function(ok_commit, commit_out)
 				local head_commit, tip_commit = two(ok_commit and commit_out or "")
 				if not head_commit then
 					plugin.status = "unknown"
@@ -98,7 +98,7 @@ local function compare(plugin, finish)
 				plugin.status = "unknown"
 				return finish()
 			end
-			git({ "rev-parse", "HEAD", tag }, plugin.path, function(ok_tag, tag_out)
+			git({ "rev-parse", "HEAD^{commit}", tag .. "^{commit}" }, plugin.path, function(ok_tag, tag_out)
 				local head, tip = two(ok_tag and tag_out or "")
 				if not head then
 					plugin.status = "error"
