@@ -329,17 +329,17 @@ function M.draw()
 	chunk(tostring(#state.plugins), "PackviewCount")
 	chunk(" plugins", "PackviewDim")
 	if busy > 0 or queued > 0 then
-		chunk("    Updating: ", "PackviewStat")
+		chunk("  Updating: ", "PackviewStat")
 		chunk(tostring(busy), "PackviewCount")
 		if queued > 0 then
-			chunk("    Queued: ", "PackviewDim")
+			chunk("  Queued: ", "PackviewDim")
 			chunk(tostring(queued), "PackviewCount")
 		end
 	elseif state.pending > 0 then
-		chunk("    Checking: ", "PackviewStat")
+		chunk("  Checking: ", "PackviewStat")
 		chunk(tostring(state.pending), "PackviewCount")
 	elseif updates > 0 then
-		chunk("    Updates: ", "PackviewStat")
+		chunk("  Updates: ", "PackviewStat")
 		chunk(tostring(updates), "PackviewCount")
 	end
 	local summary = ""

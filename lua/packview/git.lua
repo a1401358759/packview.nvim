@@ -141,7 +141,7 @@ function M.recheck(plugins, done)
 		compare(plugin, function()
 			left = left - 1
 			if left == 0 then
-				done()
+				vim.schedule(done)
 			end
 		end)
 	end
