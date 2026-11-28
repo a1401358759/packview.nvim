@@ -4,7 +4,8 @@ local M = {}
 
 local function git(args, cwd, cb)
 	vim.system({ "git", "-c", "gc.auto=0", unpack(args) }, { cwd = cwd, text = true }, function(res)
-		cb(res.code == 0, vim.trim(res.stdout or ""), res.stderr or "")
+		local out = (res.stdout or ""):gsub("%s+$", "")
+		cb(res.code == 0, out, res.stderr or "")
 	end)
 end
 
@@ -12,8 +13,13 @@ local function short(sha)
 	return sha ~= "" and sha:sub(1, 7) or ""
 end
 
+-- `rev-parse --verify` rejects more than one revision, so the two hashes come
+-- back without it and are checked here instead.
 local function two(out)
-	return out:match("^(%x+)\n(%x+)$")
+	local head, tip = out:match("^(%x+)\n(%x+)$")
+	if head and #head == 40 and #tip == 40 then
+		return head, tip
+	end
 end
 
 local function log(plugin, head, tip, kind, ref, finish)
@@ -51,8 +57,8 @@ end
 local function compare(plugin, finish)
 	local version = plugin.version
 	if version == nil then
-		git({ "rev-parse", "--verify", "HEAD", "origin/HEAD" }, plugin.path, function(ok, out)
-			local head, tip = ok and two(out) or nil
+		git({ "rev-parse", "HEAD", "origin/HEAD" }, plugin.path, function(ok, out)
+			local head, tip = two(ok and out or "")
 			if not head then
 				plugin.status = "unknown"
 				return finish()
@@ -60,13 +66,13 @@ local function compare(plugin, finish)
 			log(plugin, head, tip, "branch", nil, finish)
 		end)
 	elseif type(version) == "string" then
-		git({ "rev-parse", "--verify", "HEAD", "origin/" .. version }, plugin.path, function(ok, out)
-			local head, tip = ok and two(out) or nil
+		git({ "rev-parse", "HEAD", "origin/" .. version }, plugin.path, function(ok, out)
+			local head, tip = two(ok and out or "")
 			if head then
 				return log(plugin, head, tip, "branch", version, finish)
 			end
-			git({ "rev-parse", "--verify", "HEAD", version }, plugin.path, function(ok_commit, commit_out)
-				local head_commit, tip_commit = ok_commit and two(commit_out) or nil
+			git({ "rev-parse", "HEAD", version }, plugin.path, function(ok_commit, commit_out)
+				local head_commit, tip_commit = two(ok_commit and commit_out or "")
 				if not head_commit then
 					plugin.status = "unknown"
 					return finish()
@@ -92,8 +98,8 @@ local function compare(plugin, finish)
 				plugin.status = "unknown"
 				return finish()
 			end
-			git({ "rev-parse", "--verify", "HEAD", tag }, plugin.path, function(ok_tag, tag_out)
-				local head, tip = ok_tag and two(tag_out) or nil
+			git({ "rev-parse", "HEAD", tag }, plugin.path, function(ok_tag, tag_out)
+				local head, tip = two(ok_tag and tag_out or "")
 				if not head then
 					plugin.status = "error"
 					return finish()
@@ -122,6 +128,23 @@ function M.check(plugin, fetch, done)
 	git(args, plugin.path, function()
 		compare(plugin, finish)
 	end)
+end
+
+-- Look again at plugins that were just updated, without fetching the others.
+function M.recheck(plugins, done)
+	local left = #plugins
+	if left == 0 then
+		return done()
+	end
+	for _, plugin in ipairs(plugins) do
+		plugin.phase = nil
+		compare(plugin, function()
+			left = left - 1
+			if left == 0 then
+				done()
+			end
+		end)
+	end
 end
 
 return M

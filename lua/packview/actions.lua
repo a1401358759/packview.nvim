@@ -76,8 +76,9 @@ function M.update(all)
 		updating = false
 		view.pending(0)
 		vim.schedule(function()
-			view.show(require("packview.state").list())
-			M.check()
+			require("packview.git").recheck(plugins, function()
+				view.draw()
+			end)
 		end)
 	end
 
