@@ -1,1 +1,1 @@
-return { VERSION = "v0.2.0" }
+return { VERSION = "v0.3.0" }
