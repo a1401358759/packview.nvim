@@ -4,17 +4,13 @@ local M = {}
 
 local function git(args, cwd, cb)
 	vim.system({ "git", "-c", "gc.auto=0", unpack(args) }, { cwd = cwd, text = true }, function(res)
-		local out = (res.stdout or ""):gsub("%s+$", "")
-		cb(res.code == 0, out, res.stderr or "")
+		cb(res.code == 0, (res.stdout or ""):gsub("%s+$", ""))
 	end)
 end
 
-local function short(sha)
-	return sha ~= "" and sha:sub(1, 7) or ""
-end
-
 -- `rev-parse --verify` rejects more than one revision, so the two hashes come
--- back without it and are checked here instead.
+-- back without it and are checked here instead. `^{commit}` peels an annotated
+-- tag down to the commit it points at.
 local function two(out)
 	local head, tip = out:match("^(%x+)\n(%x+)$")
 	if head and #head == 40 and #tip == 40 then
@@ -22,13 +18,11 @@ local function two(out)
 	end
 end
 
-local function log(plugin, head, tip, kind, ref, finish)
+local function log(plugin, head, tip, finish)
 	plugin.head, plugin.tip = head, tip
 	if head == tip then
 		plugin.status = "ok"
-		plugin.ahead = 0
 		plugin.commits = {}
-		plugin.label = kind == "tag" and ref or short(head)
 		return finish()
 	end
 	git(
@@ -44,9 +38,7 @@ local function log(plugin, head, tip, kind, ref, finish)
 					end
 				end
 			end
-			plugin.ahead = #plugin.commits
 			plugin.status = "update"
-			plugin.label = short(head) .. " \xe2\x86\x92 " .. (kind == "tag" and ref or short(tip))
 			finish()
 		end
 	)
@@ -63,13 +55,13 @@ local function compare(plugin, finish)
 				plugin.status = "unknown"
 				return finish()
 			end
-			log(plugin, head, tip, "branch", nil, finish)
+			log(plugin, head, tip, finish)
 		end)
 	elseif type(version) == "string" then
 		git({ "rev-parse", "HEAD^{commit}", "origin/" .. version .. "^{commit}" }, plugin.path, function(ok, out)
 			local head, tip = two(ok and out or "")
 			if head then
-				return log(plugin, head, tip, "branch", version, finish)
+				return log(plugin, head, tip, finish)
 			end
 			git({ "rev-parse", "HEAD^{commit}", version .. "^{commit}" }, plugin.path, function(ok_commit, commit_out)
 				local head_commit, tip_commit = two(ok_commit and commit_out or "")
@@ -77,7 +69,7 @@ local function compare(plugin, finish)
 					plugin.status = "unknown"
 					return finish()
 				end
-				log(plugin, head_commit, tip_commit, "commit", version, finish)
+				log(plugin, head_commit, tip_commit, finish)
 			end)
 		end)
 	else
@@ -104,13 +96,13 @@ local function compare(plugin, finish)
 					plugin.status = "error"
 					return finish()
 				end
-				log(plugin, head, tip, "tag", tag, finish)
+				log(plugin, head, tip, finish)
 			end)
 		end)
 	end
 end
 
--- Fill status, ahead, and log. `done` runs from the scheduler.
+-- Fill status and the log. `done` runs from the scheduler.
 function M.check(plugin, fetch, done)
 	plugin.status = "checking"
 
@@ -134,7 +126,7 @@ end
 function M.recheck(plugins, done)
 	local left = #plugins
 	if left == 0 then
-		return done()
+		return vim.schedule(done)
 	end
 	for _, plugin in ipairs(plugins) do
 		plugin.phase = nil

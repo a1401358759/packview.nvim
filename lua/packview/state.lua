@@ -20,16 +20,12 @@ function M.list()
 			src = pack.spec.src,
 			path = pack.path,
 			version = pack.spec.version,
-			rev = pack.rev or "",
 			active = pack.active,
 			loaded = row.loaded == true,
 			why = row.why or "",
-			needs = row.needs or {},
 			status = "idle",
 			phase = nil,
-			ahead = 0,
 			commits = {},
-			label = "",
 		}
 	end
 	table.sort(plugins, function(a, b)

@@ -6,7 +6,7 @@ M.opts = {
 	border = "rounded",
 }
 
--- provider() -> { { name, loaded, why, needs } }
+-- provider() -> { { name, loaded, why } }
 M.provider = nil
 
 function M.setup(opts)

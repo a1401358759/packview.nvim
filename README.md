@@ -2,7 +2,9 @@
 
 [![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io)
 [![Lua](https://img.shields.io/badge/Lua-pure-2C2D72?logo=lua&logoColor=white)](./lua)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
+
+![packview](./doc/screenshot.png)
 
 A floating window for the plugins [`vim.pack`](https://neovim.io/doc/user/pack.html#vim.pack) installed.
 
@@ -95,13 +97,13 @@ A row shows a dot, the plugin name, an optional load reason, and a badge such as
 require("packview").setup({
   provider = function()
     return {
-      { name = "snacks.nvim", loaded = true, why = "start", needs = { "plenary" } },
+      { name = "snacks.nvim", loaded = true, why = "start" },
     }
   end,
 })
 ```
 
-Each row is `{ name, loaded, why, needs }`. `name` is the directory name `vim.pack` uses, not a short alias. Rows for plugins that are not installed are ignored. Without a provider the reasons are blank and everything else still works.
+Each row is `{ name, loaded, why }`. `name` is the directory name `vim.pack` uses, not a short alias. Rows for plugins that are not installed are ignored. Without a provider the reasons are blank and everything else still works.
 
 `setup` also accepts `width` and `height`, as a fraction of the editor, and `border`. The defaults are `0.8`, `0.8`, and `"rounded"`.
 

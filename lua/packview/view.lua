@@ -93,6 +93,7 @@ end
 
 function M.show(plugins)
 	state.plugins = plugins
+	state.marked = {}
 	open()
 	M.draw()
 end

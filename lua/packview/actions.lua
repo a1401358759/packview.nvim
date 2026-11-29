@@ -102,21 +102,11 @@ function M.update(all)
 			if not ok then
 				vim.notify(err, vim.log.levels.ERROR)
 			end
-			local pending = #group
 			for _, plugin in ipairs(group) do
-				vim.system({ "git", "rev-parse", "HEAD^{commit}" }, { cwd = plugin.path, text = true }, function(result)
-					local head = vim.trim(result.stdout or "")
-					local moved = not plugin.tip or head == plugin.tip
-					plugin.phase = (ok and result.code == 0 and moved) and "updated" or "error"
-					pending = pending - 1
-					if pending == 0 then
-						vim.schedule(function()
-							index = index + #group
-							step()
-						end)
-					end
-				end)
+				plugin.phase = ok and "updated" or "error"
 			end
+			index = index + #group
+			step()
 		end)
 	end
 
