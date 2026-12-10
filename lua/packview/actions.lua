@@ -129,6 +129,30 @@ function M.delete()
 	view.show(require("packview.state").list())
 end
 
+-- Installed plugins that this session did not vim.pack.add(). A renamed plugin
+-- leaves the old directory there, and the list hides that copy.
+function M.clean()
+	local remove = {}
+	for _, pack in ipairs(vim.pack.get(nil, { info = false })) do
+		if not pack.active then
+			remove[#remove + 1] = pack.spec.name
+		end
+	end
+	if #remove == 0 then
+		vim.notify("No plugins to delete")
+		return
+	end
+	table.sort(remove)
+	local prompt = ("Delete %d plugin(s) not added in this session?\n\n%s"):format(#remove, table.concat(remove, "\n"))
+	if vim.fn.confirm(prompt, "&Yes\n&No", 2) ~= 1 then
+		return
+	end
+	run(function()
+		vim.pack.del(remove)
+	end)
+	require("packview.view").show(require("packview.state").list())
+end
+
 function M.detail()
 	local plugin = require("packview.view").current()
 	if not plugin then

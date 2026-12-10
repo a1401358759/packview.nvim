@@ -252,7 +252,8 @@ local buttons = {
 	{ "Update", "u" },
 	{ "All", "U" },
 	{ "Check", "r" },
-	{ "Clean", "x" },
+	{ "Delete", "x" },
+	{ "Clean", "X" },
 	{ "Open", "Enter" },
 }
 

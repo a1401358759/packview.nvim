@@ -55,10 +55,11 @@ These work only while the window is open:
 | `U` | Update every row that has new commits |
 | `r` | Fetch and check again |
 | `x` | Delete the marked rows, or the row under the cursor, after confirmation |
+| `X` | Delete every plugin this session did not add, after confirmation |
 | `<CR>` | Open the repository, or the compare page when it is behind |
 | `q`, `<Esc>` | Close |
 
-`u` and `U` call `vim.pack.update(names, { force = true })`. `x` calls `vim.pack.del()`.
+`u` and `U` call `vim.pack.update(names, { force = true })`. `x` and `X` call `vim.pack.del()`. `X` also deletes the old directory left behind when a plugin is renamed, which the list does not show.
 
 ## 🖼️ The window
 

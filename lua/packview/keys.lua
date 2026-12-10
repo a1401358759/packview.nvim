@@ -17,6 +17,7 @@ function M.bind(buf)
 		actions.update(true)
 	end)
 	map("x", actions.delete)
+	map("X", actions.clean)
 	map("<CR>", actions.detail)
 end
 
