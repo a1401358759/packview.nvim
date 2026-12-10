@@ -181,32 +181,50 @@ local badge = {
 	queued = { " queued ", "PackviewQueued" },
 	updated = { " updated ", "PackviewDone" },
 	update = { " updates available ", "PackviewUpdate" },
+	installing = { " installing ", "PackviewBusy" },
+	installed = { " installed ", "PackviewDone" },
 	checking = { " checking ", "PackviewBusy" },
 	error = { " failed ", "PackviewFail" },
 }
 
-local titles = { "Updating", "Queued", "Updates", "Failed", "Updated", "Loaded", "Not loaded" }
+local titles = {
+	"Installing",
+	"Installed",
+	"Updating",
+	"Queued",
+	"Updates",
+	"Failed",
+	"Updated",
+	"Loaded",
+	"Not loaded",
+}
 
 local function rank(plugin)
-	if plugin.phase == "updating" then
+	if plugin.phase == "installing" then
 		return 1
 	end
-	if plugin.phase == "queued" then
+	if plugin.phase == "installed" then
 		return 2
 	end
-	if plugin.status == "update" then
+	if plugin.phase == "updating" then
 		return 3
 	end
-	if plugin.phase == "error" then
+	if plugin.phase == "queued" then
 		return 4
 	end
-	if plugin.phase == "updated" then
+	if plugin.status == "update" then
 		return 5
 	end
-	if plugin.loaded or plugin.active then
+	if plugin.phase == "error" then
 		return 6
 	end
-	return 7
+	if plugin.phase == "updated" then
+		return 7
+	end
+	if plugin.loaded or plugin.active then
+		return 8
+	end
+	return 9
 end
 
 local function sections()

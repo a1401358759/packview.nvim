@@ -61,6 +61,10 @@ These work only while the window is open:
 
 `u` and `U` call `vim.pack.update(names, { force = true })`. `x` and `X` call `vim.pack.del()`. `X` also deletes the old directory left behind when a plugin is renamed, which the list does not show.
 
+## ➕ Installing
+
+`require("packview").install(specs)` installs plugins that are not on disk yet. It opens this window and clones one repository at a time, so each row goes from `queued` to `installing` to `installed`. `specs` is the list `vim.pack.add()` accepts. `opts.load` receives each plugin as it is added. `opts.on_done` runs after the last one, including when a clone fails. The window stays open.
+
 ## 🖼️ The window
 
 The header is the plugin name and version, centered, with the repository address under it. The buttons sit on the next row, aligned to the left. There is one blank row between the buttons and the counts.

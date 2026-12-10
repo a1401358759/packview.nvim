@@ -6,9 +6,9 @@ local function src_key(src)
 	return (src or ""):gsub("%.git$", ""):gsub("/+$", "")
 end
 
--- vim.pack adopts every directory under its pack path. After a plugin is
--- renamed, the old directory stays and is the same repository: same commits,
--- second row. Keep the copy this session actually uses.
+-- vim.pack adopts every directory under its pack path. A renamed plugin
+-- leaves the old directory, so one repository is listed twice. Keep the copy
+-- this session loaded, otherwise the directory named after the repository.
 local function collapse(plugins)
 	local function in_use(plugin)
 		return plugin.active or plugin.loaded or plugin.why ~= ""
@@ -18,11 +18,8 @@ local function collapse(plugins)
 		if in_use(a) ~= in_use(b) then
 			return in_use(a)
 		end
-		local repo = src_key(a.src):match("([^/]+)$")
-		if repo and (a.name == repo) ~= (b.name == repo) then
-			return a.name == repo
-		end
-		return false
+		local repo = src_key(a.src):match("[^/]+$")
+		return a.name == repo and b.name ~= repo
 	end
 
 	local at = {}
